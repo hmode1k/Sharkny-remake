@@ -38,7 +38,8 @@ export interface SharknyApi {
   searchGames(filters: T.GameFilters, cursor?: string): Promise<T.Page<T.Game> & { total: number }>;
   getGame(slug: string): Promise<T.Game | null>;
   getSimilarGames(gameId: number): Promise<T.Game[]>;
-  getFriendsWhoPlay(gameId: number): Promise<T.Profile[]>;
+  getFriendsWhoPlay(gameId: number): Promise<{ user: Pick<T.Profile, 'id' | 'username' | 'displayName' | 'avatarUrl'>; status: T.LibraryStatus; rating: number | null }[]>;
+  getListsWithGame(gameId: number): Promise<T.GameList[]>;
   getRatingDistribution(gameId: number): Promise<Record<1 | 2 | 3 | 4 | 5, number>>; // percentages
   requestGame(input: { name: string; link?: string }): Promise<void>;
   search(q: string): Promise<T.SearchResults>;                                   // top 3 / 2 / 1 for the dropdown

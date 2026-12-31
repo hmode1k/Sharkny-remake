@@ -2,7 +2,8 @@
 // Any method not implemented yet throws a clear error so missing work is obvious.
 // Build 2 in AGENTS.md ("Mock data and API") fills this in.
 import type { SharknyApi } from './index';
-import type { Profile } from '../types';
+import type { Game, LibraryEntry, Profile } from '../types';
+import { defaultDistribution, friendsByGame, games, initialLibrary, listsByGame, ratingDistribution, reviews, similarByGame, users } from './mock-data';
 
 const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 
@@ -26,6 +27,10 @@ export const demoProfile: Profile = {
   listsCount: 5,
 };
 
+const library = new Map<number, LibraryEntry>(initialLibrary.map((e) => [e.gameId, e]));
+const likes = new Set<string>();
+const byId = (id: number) => games.find((x) => x.id === id);
+
 function createMockApi(impl: Partial<SharknyApi>): SharknyApi {
   return new Proxy(impl as SharknyApi, {
     get(target, prop: string) {
@@ -46,5 +51,58 @@ export const mockApi = createMockApi({
   async getUnreadCount() {
     await delay(100);
     return 3;
+  },
+  async getGame(slug) {
+    await delay();
+    const game = games.find((x) => x.slug === slug);
+    return game ? { ...game, myEntry: library.get(game.id) ?? null } : null;
+  },
+  async getSimilarGames(gameId) {
+    await delay();
+    return (similarByGame[gameId] ?? [4, 5, 3]).map(byId).filter((x): x is Game => !!x);
+  },
+  async getFriendsWhoPlay(gameId) {
+    await delay();
+    return (friendsByGame[gameId] ?? []).map((f) => ({ user: users[f.userIdx], status: f.status, rating: f.rating }));
+  },
+  async getListsWithGame(gameId) {
+    await delay();
+    return listsByGame[gameId] ?? [];
+  },
+  async getRatingDistribution(gameId) {
+    await delay(150);
+    return ratingDistribution[gameId] ?? defaultDistribution;
+  },
+  async getGameReviews(gameId, { sort, cursor }) {
+    await delay();
+    let list = reviews.filter((r) => r.game.id === gameId).map((r) => ({ ...r, likedByMe: likes.has(r.id) }));
+    if (sort === 'popular') list = [...list].sort((a, b) => b.likeCount - a.likeCount);
+    if (sort === 'recent') list = [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    if (sort === 'friends') list = list.filter((r) => ['u1', 'u2', 'u3'].includes(r.user.id));
+    const size = 4;
+    const start = Number(cursor ?? 0);
+    const items = list.slice(start, start + size);
+    return { items, nextCursor: start + size < list.length ? String(start + size) : null };
+  },
+  async upsertLibraryEntry(gameId, input) {
+    await delay(150);
+    const gm = byId(gameId);
+    if (!gm) throw new Error('Game not found');
+    const prev = library.get(gameId);
+    const next: LibraryEntry = {
+      gameId, game: { id: gm.id, slug: gm.slug, name: gm.name, coverUrl: gm.coverUrl },
+      rating: null, platform: null, hours: null, startedOn: null, finishedOn: null, shareToFeed: true,
+      ...prev, ...input,
+    };
+    library.set(gameId, next);
+    return next;
+  },
+  async removeLibraryEntry(gameId) {
+    await delay(150);
+    library.delete(gameId);
+  },
+  async setLike(target, liked) {
+    await delay(100);
+    if (liked) likes.add(target.id); else likes.delete(target.id);
   },
 });
