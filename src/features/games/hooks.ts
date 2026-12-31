@@ -1,7 +1,7 @@
 'use client';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getApi } from '@/lib/api/client';
-import type { LibraryEntry, LibraryStatus } from '@/lib/types';
+import type { GameFilters, LibraryEntry, LibraryStatus } from '@/lib/types';
 
 export type ReviewSort = 'popular' | 'recent' | 'friends';
 
@@ -41,3 +41,13 @@ export function useLibraryMutations(slug: string, gameId: number) {
 export function useLike(reviewId: string) {
   return useMutation({ mutationFn: (liked: boolean) => getApi().setLike({ type: 'review', id: reviewId }, liked) });
 }
+
+export const useBrowseGames = (filters: GameFilters) =>
+  useInfiniteQuery({
+    queryKey: ['browse-games', filters],
+    queryFn: ({ pageParam }) => getApi().searchGames(filters, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
+
+export const useTrendingGames = () => useQuery({ queryKey: ['trending-games'], queryFn: () => getApi().getTrendingGames() });

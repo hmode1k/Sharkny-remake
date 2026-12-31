@@ -105,4 +105,26 @@ export const mockApi = createMockApi({
     await delay(100);
     if (liked) likes.add(target.id); else likes.delete(target.id);
   },
+  async searchGames(f, cursor) {
+    await delay();
+    const q = f.q?.trim().toLowerCase();
+    let list = games.filter((x) =>
+      (!q || x.name.toLowerCase().includes(q)) &&
+      (!f.platforms?.length || f.platforms.some((p) => x.platforms.some((xp) => xp.startsWith(p === 'PlayStation' ? 'PS' : p)))) &&
+      (!f.genres?.length || f.genres.some((gn) => x.genres.includes(gn))) &&
+      (!f.modes?.length || f.modes.some((m) => x.modes.includes(m))) &&
+      (!f.minRating || x.ratingAvg >= f.minRating));
+    const sort = f.sort ?? 'popular';
+    list = [...list].sort((a, b) =>
+      sort === 'rating' ? b.ratingAvg - a.ratingAvg
+      : sort === 'newest' ? (b.releaseDate ?? '').localeCompare(a.releaseDate ?? '')
+      : sort === 'name' ? a.name.localeCompare(b.name)
+      : b.ratingCount - a.ratingCount);
+    const size = 8, start = Number(cursor ?? 0);
+    return { items: list.slice(start, start + size), nextCursor: start + size < list.length ? String(start + size) : null, total: list.length };
+  },
+  async getTrendingGames() {
+    await delay();
+    return [...games].sort((a, b) => b.playingCount - a.playingCount).slice(0, 6);
+  },
 });
