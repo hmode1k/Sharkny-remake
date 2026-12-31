@@ -51,3 +51,17 @@ export const useBrowseGames = (filters: GameFilters) =>
   });
 
 export const useTrendingGames = () => useQuery({ queryKey: ['trending-games'], queryFn: () => getApi().getTrendingGames() });
+
+export const useMyReview = (gameId: number, enabled = true) =>
+  useQuery({ queryKey: ['my-review', gameId], queryFn: () => getApi().getMyReview(gameId), enabled });
+
+export function useSaveReview(gameId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Parameters<ReturnType<typeof getApi>['saveReview']>[1]) => getApi().saveReview(gameId, input),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['game-reviews', gameId] });
+      qc.invalidateQueries({ queryKey: ['my-review', gameId] });
+    },
+  });
+}
