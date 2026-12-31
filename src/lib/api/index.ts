@@ -56,6 +56,7 @@ export interface SharknyApi {
   // ---- reviews
   getGameReviews(gameId: number, opts: { sort: 'popular' | 'recent' | 'friends'; cursor?: string }): Promise<T.Page<T.Review>>;
   getUserReviews(username: string, opts: { sort: 'newest' | 'liked' | 'rated'; cursor?: string }): Promise<T.Page<T.Review>>;
+  getMyReview(gameId: number): Promise<T.Review | null>;
   saveReview(gameId: number, input: { body: string; hasSpoilers: boolean; platform?: string; rating?: number; shareToFeed: boolean }): Promise<T.Review>;
   deleteReview(reviewId: string): Promise<void>;
 

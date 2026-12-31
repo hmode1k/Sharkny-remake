@@ -2,7 +2,7 @@
 // Any method not implemented yet throws a clear error so missing work is obvious.
 // Build 2 in AGENTS.md ("Mock data and API") fills this in.
 import type { SharknyApi } from './index';
-import type { Game, LibraryEntry, Profile } from '../types';
+import type { Game, LibraryEntry, Profile, Review } from '../types';
 import { defaultDistribution, friendsByGame, games, initialLibrary, listsByGame, ratingDistribution, reviews, similarByGame, users } from './mock-data';
 
 const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms));
@@ -126,5 +126,27 @@ export const mockApi = createMockApi({
   async getTrendingGames() {
     await delay();
     return [...games].sort((a, b) => b.playingCount - a.playingCount).slice(0, 6);
+  },
+  async saveReview(gameId, input) {
+    await delay();
+    const gm = byId(gameId);
+    if (!gm) throw new Error('Game not found');
+    const mine = library.get(gameId);
+    const existing = reviews.find((r) => r.game.id === gameId && r.user.id === demoProfile.id);
+    const review: Review = {
+      id: existing?.id ?? `r-${Date.now()}`,
+      user: { id: demoProfile.id, username: demoProfile.username, displayName: demoProfile.displayName, avatarUrl: null },
+      game: { id: gm.id, slug: gm.slug, name: gm.name, coverUrl: gm.coverUrl },
+      body: input.body, hasSpoilers: input.hasSpoilers, platform: input.platform ?? mine?.platform ?? null,
+      rating: mine?.rating ?? null, status: mine?.status ?? null, hours: mine?.hours ?? null,
+      likeCount: existing?.likeCount ?? 0, commentCount: existing?.commentCount ?? 0, likedByMe: false,
+      createdAt: new Date().toISOString(),
+    };
+    if (existing) reviews[reviews.indexOf(existing)] = review; else reviews.unshift(review);
+    return review;
+  },
+  async getMyReview(gameId) {
+    await delay(100);
+    return reviews.find((r) => r.game.id === gameId && r.user.id === demoProfile.id) ?? null;
   },
 });

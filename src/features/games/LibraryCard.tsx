@@ -6,18 +6,21 @@ import { StatusDot, statusMeta } from '@/components/ui/Pill';
 import { cn } from '@/lib/utils';
 import type { Game, LibraryStatus } from '@/lib/types';
 import { useSession } from '@/features/auth/hooks';
+import { LibraryModal } from './LibraryModal';
+import { ReviewModal } from './ReviewModal';
 import { useGame, useLibraryMutations } from './hooks';
 
 const statuses = Object.keys(statusMeta) as LibraryStatus[];
 const fieldCls = 'min-h-[46px] w-full rounded-btn border border-line-strong bg-surface-2 px-3.5 text-text focus:border-accent focus:outline-none';
 
 /** "Your library" card: status, rating, platform, hours. Saves on every change. */
-export function LibraryCard({ game }: { game: Pick<Game, 'id' | 'slug' | 'platforms'> }) {
+export function LibraryCard({ game }: { game: Pick<Game, 'id' | 'slug' | 'name' | 'coverUrl' | 'releaseDate' | 'developers' | 'platforms'> }) {
   const session = useSession();
   const { data } = useGame(game.slug);
   const { save, remove } = useLibraryMutations(game.slug, game.id);
   const entry = data?.myEntry ?? null;
   const [hours, setHours] = useState<string | null>(null);
+  const [modal, setModal] = useState<'review' | 'library' | null>(null);
 
   if (session.isLoading || !data) return <div className="min-h-[360px] animate-pulse rounded-card border border-line bg-surface-1" aria-busy />;
   if (!session.data) {
@@ -81,12 +84,17 @@ export function LibraryCard({ game }: { game: Pick<Game, 'id' | 'slug' | 'platfo
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3">
-        <Button variant="primary" disabled={!entry} title={entry ? undefined : 'Add the game to your library first'}>Write a review</Button>
+        <Button variant="primary" disabled={!entry} title={entry ? undefined : 'Add the game to your library first'} onClick={() => setModal('review')}>Write a review</Button>
         <Button variant="outline" className="border-line-strong text-text hover:bg-surface-2">Add to list</Button>
       </div>
       {entry && (
-        <button type="button" onClick={() => remove.mutate()} className="mt-4 text-sm text-muted underline hover:text-danger">Remove from library</button>
+        <div className="mt-4 flex gap-5 text-sm">
+          <button type="button" onClick={() => setModal('library')} className="text-muted underline hover:text-text">Edit details</button>
+          <button type="button" onClick={() => remove.mutate()} className="text-muted underline hover:text-danger">Remove from library</button>
+        </div>
       )}
+      <ReviewModal open={modal === 'review'} onClose={() => setModal(null)} game={game} entry={entry} />
+      <LibraryModal open={modal === 'library'} onClose={() => setModal(null)} game={game} entry={entry} />
     </div>
   );
 }
