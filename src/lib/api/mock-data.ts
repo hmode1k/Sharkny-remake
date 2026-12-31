@@ -33,6 +33,21 @@ export const games: Game[] = [
     genres: ['Platformer'], modes: ['Single-player'], platforms: ['PC', 'Switch', 'PS4', 'Xbox One'],
     summary: 'Help Madeline survive her inner demons on her journey to the top of Celeste Mountain.',
     ratingAvg: 4.4, ratingCount: 6000, playingCount: 260 }),
+  g({ id: 8, slug: 'stardew-valley', name: 'Stardew Valley', releaseDate: '2016-02-26', developers: ['ConcernedApe'], publishers: ['ConcernedApe'],
+    genres: ['Simulation', 'RPG'], modes: ['Single-player', 'Co-op'], platforms: ['PC', 'Switch', 'PS4', 'Xbox One', 'Android', 'iOS'],
+    summary: 'Inherit your grandfather\'s old farm and build a new life in the valley.', ratingAvg: 4.6, ratingCount: 9900, playingCount: 1500 }),
+  g({ id: 9, slug: 'disco-elysium', name: 'Disco Elysium', releaseDate: '2019-10-15', developers: ['ZA/UM'], publishers: ['ZA/UM'],
+    genres: ['RPG'], modes: ['Single-player'], platforms: ['PC', 'Switch', 'PS5', 'Xbox Series X|S'],
+    summary: 'A groundbreaking role-playing game where you are a detective with a unique skill system.', ratingAvg: 4.5, ratingCount: 4300, playingCount: 150 }),
+  g({ id: 10, slug: 'outer-wilds', name: 'Outer Wilds', releaseDate: '2019-05-28', developers: ['Mobius Digital'], publishers: ['Annapurna Interactive'],
+    genres: ['Adventure'], modes: ['Single-player'], platforms: ['PC', 'PS4', 'Xbox One'],
+    summary: 'Explore a mysterious solar system trapped in an endless time loop.', ratingAvg: 4.8, ratingCount: 5100, playingCount: 220 }),
+  g({ id: 11, slug: 'balatro', name: 'Balatro', releaseDate: '2024-02-20', developers: ['LocalThunk'], publishers: ['Playstack'],
+    genres: ['Roguelike', 'Card'], modes: ['Single-player'], platforms: ['PC', 'Switch', 'Android', 'iOS'],
+    summary: 'A poker-inspired roguelike deck builder.', ratingAvg: 4.5, ratingCount: 6100, playingCount: 900 }),
+  g({ id: 12, slug: 'portal-2', name: 'Portal 2', releaseDate: '2011-04-19', developers: ['Valve'], publishers: ['Valve'],
+    genres: ['Puzzle'], modes: ['Single-player', 'Co-op'], platforms: ['PC', 'PS3', 'Xbox 360'],
+    summary: 'Solve puzzles with the portal gun, alone or with a friend.', ratingAvg: 4.7, ratingCount: 7700, playingCount: 400 }),
 ];
 
 const u = (id: string, username: string, displayName: string): Pick<Profile, 'id' | 'username' | 'displayName' | 'avatarUrl'> =>

@@ -1,14 +1,16 @@
-import Link from 'next/link';
 import { Container } from '@/components/layout/PageShell';
+import { Button } from '@/components/ui/Button';
+import { TrendingRow } from '@/features/games/TrendingRow';
 
 export default function HomePage() {
   return (
-    <Container className="py-16">
-      <h1 className="text-4xl font-bold">Sharkny</h1>
-      <p className="mt-3 max-w-xl text-muted">Foundation is in place. Pages come next, starting with the game page.</p>
-      <Link href="/styleguide" className="mt-6 inline-flex min-h-11 items-center rounded-btn border border-accent bg-accent px-4 font-bold text-accent-ink">
-        Open the style guide
-      </Link>
+    <Container className="flex flex-col gap-12 py-10">
+      <section>
+        <h1 className="max-w-2xl text-4xl leading-tight font-bold md:text-5xl">Track every game. Share what you think.</h1>
+        <p className="mt-3 max-w-xl text-muted">Keep a library, rate games, write reviews and follow friends. The activity feed lands here soon.</p>
+        <Button href="/games" variant="primary" className="mt-6">Browse games</Button>
+      </section>
+      <TrendingRow />
     </Container>
   );
 }
