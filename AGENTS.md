@@ -10,6 +10,8 @@ Sharkny is a social gaming platform (track games, review them, build lists, foll
 ## Stack (fixed)
 Next.js (App Router) + TypeScript (strict) + Tailwind CSS + TanStack Query + Zod. Use `next/font` for Space Grotesk and Inter. Package manager: npm. Node 20+.
 
+Notes from the foundation step: fonts are loaded with `next/font/local` from the `@fontsource-variable/*` packages (no network needed at build). The app uses Next.js 16 with `cacheComponents` on: during prerender you must not read `new Date()`, `Math.random()` or request data outside a `<Suspense>` boundary or a client component. Tailwind v4: tokens live in `src/app/globals.css` under `@theme` (classes like `bg-surface-1`, `text-muted`, `border-line`, `bg-accent`). The phone breakpoint is Tailwind's `md` = 700px (phone is below it).
+
 First-time setup (only if the app does not exist yet):
 ```
 npx create-next-app@latest . --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm
@@ -74,7 +76,7 @@ Slots: `game-sidebar`, `profile-sidebar`, `home-sidebar`, `search-sidebar`, `lis
 The designs still show it in a few places. **Do not build any of it**: the nav link, the phone "Play" tab, the game-page "Play together" tab and sidebar card, the "Find players" button, "Request to join" feed cards, "posted a session" activity, the Play requests tab and "wants to join your session" notification, the "Who can send play requests" setting. Ignore the `play-together` and `post-session` pages (not included).
 
 ## Build order (do one step at a time, run `npm run build` and `npm run lint` after each, commit after each)
-1. Setup, tokens, fonts, `ui/` components, `TopNav`, `BottomTabBar`, `Footer`, `AdSlot`, `getApi()` + empty `mock.ts` skeleton.
+1. **DONE:** setup, tokens, fonts, `ui/` components (Button, Chip, Pill/StatusPill, Avatar, Switch, Input, Tabs, Modal, StarRating, CoverImage), `TopNav`, `BottomTabBar`, `Footer`, `AdSlot`, `getApi()` + skeleton `mock.ts`. See `/styleguide`. (Still missing: Toast.)
 2. Mock data and API (`mock.ts`) with enough data for all pages.
 3. Auth pages (login, signup) and onboarding (3 steps), against the mock session.
 4. Game page and Browse Games, search dropdown, full-screen phone search, results page.
@@ -90,3 +92,21 @@ The designs still show it in a few places. **Do not build any of it**: the nav l
 - No secrets in the repo. Use `.env.local`; `.env.example` lists the variables.
 - Put all user-visible strings in one place per feature (`strings.ts`) so translation (Arabic RTL later) is easy.
 - When a design is unclear, copy the closest design in `docs/designs/`, check the HTML in `docs/design-sources/`, and note the assumption in `docs/frontend-notes.md`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
