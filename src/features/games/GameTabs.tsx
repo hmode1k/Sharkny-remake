@@ -4,8 +4,8 @@ import { Tabs } from '@/components/ui/Tabs';
 
 const items = [
   { id: 'overview', label: 'Overview', href: '#about', section: 'about' },
-  { id: 'reviews', label: 'Reviews', href: '#reviews', section: 'reviews' },
   { id: 'screenshots', label: 'Screenshots', href: '#screenshots', section: 'screenshots' },
+  { id: 'reviews', label: 'Reviews', href: '#reviews', section: 'reviews' },
 ];
 
 /** Section tabs. The active tab follows the section that is under the sticky bar while scrolling. */
