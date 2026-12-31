@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sharkny game page</title>
+<style>
+@font-face{font-family:'Inter';font-weight:400;src:url(node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;src:url(node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;src:url(node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:500;src:url(node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:700;src:url(node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2) format('woff2')}
+:root{--bg:#0B0B0C;--s1:#131315;--s2:#1B1B1E;--s3:#252529;--line:#2B2B30;--line2:#3A3A41;--text:#F4F4F5;--muted:#A1A1AA;--accent:#FF6B2C;--ink:#140A04;--soft:rgba(255,107,44,.14);--c-play:#60A5FA;--c-done:#4ADE80;--c-back:#A1A1AA;--c-hold:#C084FC;--c-drop:#F87171}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.5}
+h1,h2{font-family:'Space Grotesk',sans-serif;margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+svg{display:block}
+.wrap{max-width:1280px;margin:0 auto;padding:0 40px}
+.ph{background:repeating-linear-gradient(135deg,#1B1B1E 0 10px,#202024 10px 20px);border:1px solid var(--line);color:#6B6B73;font-size:12px;display:flex;align-items:center;justify-content:center;letter-spacing:.04em}
+/* nav */
+header{border-bottom:1px solid var(--line)}
+.nav{height:64px;display:flex;align-items:center;gap:24px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-weight:700;font-size:22px;letter-spacing:-.02em}
+.links{display:flex;gap:4px}
+.links a{padding:8px 12px;border-radius:8px;color:var(--muted);font-weight:500}
+.links a.on{color:var(--text);background:var(--s2);box-shadow:inset 0 -2px 0 var(--accent)}
+.search{margin-left:auto;position:relative;flex:1 1 auto;max-width:420px}
+.search input{width:100%;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:var(--text);padding:0 12px 0 38px;font:inherit;font-size:14px}
+.search svg{position:absolute;left:12px;top:11px}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:var(--text);display:flex;align-items:center;justify-content:center;position:relative}
+.dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.only-m{display:none}
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:var(--s1)}
+.hero .bg{position:absolute;inset:0;background:repeating-linear-gradient(135deg,#131315 0 14px,#161619 14px 28px)}
+.hero .veil{position:absolute;inset:0;background:rgba(11,11,12,.72)}
+.hero .in{position:relative;padding:56px 40px 48px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end}
+.cover{width:220px;aspect-ratio:2/3;flex:none;border-radius:12px}
+.info{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.crumb{font-size:13px;color:var(--muted)}.crumb b{color:var(--accent);font-weight:500}
+h1{font-size:56px;line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.meta{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:4px 12px;border-radius:999px;background:var(--s2);border:1px solid var(--line2);font-size:13px}
+.rate{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.big{font-family:'Space Grotesk';font-weight:700;font-size:32px;line-height:1}
+.mu{color:var(--muted);font-size:14px}
+.lib{flex:1 1 320px;max-width:380px;background:var(--s1);border:1px solid rgba(255,107,44,.5);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.lib h2{font-size:18px}
+.st{display:flex;flex-wrap:wrap;gap:8px}
+.st span{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);font-size:14px;font-weight:500}
+.st i{width:8px;height:8px;border-radius:50%}
+.st span.on{border-color:var(--accent);background:var(--soft);color:var(--text)}
+.lab{font-size:13px;color:var(--muted);margin-bottom:6px}
+.stars{display:flex;align-items:center;gap:12px}
+.stars .row{display:flex}
+.fld{display:flex;gap:12px}
+.fld>div{flex:1}
+.box{height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--s2);padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.btns{display:flex;gap:10px}
+.btn{flex:1;min-height:44px;border-radius:10px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:transparent;color:var(--text)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.btn.o{border-color:var(--accent);color:var(--accent)}
+/* tabs */
+.tabs{border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:8px;overflow:hidden}
+.tabs a{padding:14px 12px;color:var(--muted);font-weight:500;white-space:nowrap;border-bottom:2px solid transparent}
+.tabs a.on{color:var(--text);font-weight:600;border-color:var(--accent)}
+/* body */
+.body{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;padding-top:32px;padding-bottom:48px}
+main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:40px}
+aside{flex:1 1 320px;max-width:380px;min-width:0;display:flex;flex-direction:column;gap:20px}
+section.s{display:flex;flex-direction:column;gap:16px}
+section.s>h2,.hd h2{font-size:24px}
+p.lead{margin:0;color:#D4D4D8;max-width:68ch}
+.det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:20px}
+.det small{display:block;font-size:13px;color:var(--muted)}.det b{font-weight:500}
+.shots{display:flex;gap:12px}
+.shot{flex:1 0 260px;aspect-ratio:16/9;border-radius:12px}
+.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.sort{display:flex;gap:8px}
+.sort span{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);font-size:14px;font-weight:500;display:flex;align-items:center}
+.sort span.on{border-color:var(--accent);background:var(--soft);color:var(--text)}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:20px}
+.rv{display:flex;flex-direction:column;gap:12px}
+.rh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{display:inline-flex;margin-top:2px;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.rr{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:600}
+.rv p{margin:0;color:#D4D4D8}
+.rf{display:flex;gap:8px;color:var(--muted);font-size:14px}
+.rf span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px}
+.ad{border:1px dashed var(--line2);border-radius:16px;background:#0F0F11;color:var(--muted);font-size:13px}
+.ad small{font-size:11px;letter-spacing:.08em;font-weight:600}
+.ad.native{display:flex;align-items:center;gap:16px;padding:16px 20px}
+.ad.native .th{width:88px;height:88px;border-radius:10px;background:var(--s2);flex:none}
+.ad.rect{height:250px;width:300px;align-self:center;padding:12px;display:flex;flex-direction:column;justify-content:space-between}
+.ad.lb{width:100%;max-width:728px;height:90px;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.more{align-self:center;height:44px;padding:0 24px;border-radius:10px;border:1px solid var(--line2);display:flex;align-items:center;font-weight:500}
+aside .card h2{font-size:18px;margin-bottom:12px}
+.ses{background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ses .t{display:flex;justify-content:space-between;gap:8px}
+.fr{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.fr:last-child,.ses:last-of-type{margin-bottom:0}
+.fr .av{width:36px;height:36px;color:#0B0B0C}
+.bar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:10px}
+.bar .tr{flex:1;height:8px;border-radius:4px;background:var(--s3);overflow:hidden}
+.bar .tr div{height:8px;border-radius:4px;background:var(--accent)}
+.lst{display:block;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.sim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sim .ph{aspect-ratio:2/3;border-radius:10px}
+.sim div div{font-size:13px;margin-top:6px}
+footer{border-top:1px solid var(--line)}
+footer .wrap{padding-top:28px;padding-bottom:32px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.fl{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:center;font-size:14px;color:var(--muted)}
+.tb{display:none}
+/* mobile */
+@media (max-width:700px){
+.wrap{padding:0 16px}.nav{gap:8px}
+.links,.search{display:none}.only-m{display:flex}.nav .sp{flex:1}
+.hero .in{padding:28px 16px;gap:20px;align-items:flex-start}
+.cover{width:112px}.info{flex-basis:200px}h1{font-size:32px}.big{font-size:28px}
+.shot{flex-basis:260px}
+.tabs .wrap{overflow:hidden}
+.tb{display:flex;justify-content:space-around;border-top:1px solid var(--line);background:#0F0F11;padding:6px 8px 10px}
+.tb a{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;min-height:44px;color:var(--muted);font-size:12px}
+.tb a.on{color:var(--accent);font-weight:600}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+<clipPath id="half"><rect x="0" y="0" width="12" height="24"/></clipPath>
+</defs></svg>
+
+<header><div class="wrap nav">
+<a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 21C10 19 13 12 15 3c3 7 7 14 11 18z" fill="#FF6B2C"/><path d="M2 25c3-2 5-2 8 0s5 2 8 0 5-2 8 0" fill="none" stroke="#FF6B2C" stroke-width="2" stroke-linecap="round"/></svg>sharkny</a>
+<nav class="links"><a href="#">Home</a><a class="on" href="#">Games</a><a href="#">Play together</a><a href="#">Lists</a></nav>
+<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Search games, people, lists"></div>
+<div class="sp only-m"></div>
+<button class="ib only-m"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+<button class="ib"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span></button>
+<a class="av" href="#">Y</a>
+</div></header>
+
+<section class="hero"><div class="bg"></div><div class="veil"></div>
+<div class="wrap" style="position:relative"><div class="in" style="padding-left:0;padding-right:0">
+<div class="ph cover">COVER ART</div>
+<div class="info">
+<div class="crumb">Games &nbsp;/&nbsp; <b>Action RPG</b></div>
+<h1>Elden Ring</h1>
+<div class="meta">FromSoftware &nbsp;·&nbsp; Bandai Namco &nbsp;·&nbsp; Feb 25, 2022</div>
+<div class="chips"><span class="chip">PC</span><span class="chip">PlayStation 5</span><span class="chip">Xbox Series X|S</span><span class="chip">+2</span></div>
+<div class="rate">
+<div style="display:flex;align-items:center;gap:8px"><svg width="26" height="26" fill="#FF6B2C" stroke="#FF6B2C" stroke-width="1.5" stroke-linejoin="round"><use href="#star" width="26" height="26"/></svg><span class="big">4.4</span><span class="mu">12.8k ratings</span></div>
+<div class="mu" style="display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>3.1k playing now</div>
+</div>
+</div>
+<div class="lib">
+<h2>Your library</h2>
+<div class="st"><span class="on"><i style="background:var(--c-play)"></i>Playing</span><span><i style="background:var(--c-done)"></i>Completed</span><span><i style="background:var(--c-back)"></i>Backlog</span><span><i style="background:var(--c-hold)"></i>On hold</span><span><i style="background:var(--c-drop)"></i>Dropped</span></div>
+<div><div class="lab">Your rating</div><div class="stars"><div class="row">
+<svg width="36" height="36" viewBox="0 0 24 24" fill="#FF6B2C" stroke="#FF6B2C" stroke-width="1.5" stroke-linejoin="round"><use href="#star"/></svg>
+<svg width="36" height="36" viewBox="0 0 24 24" fill="#FF6B2C" stroke="#FF6B2C" stroke-width="1.5" stroke-linejoin="round"><use href="#star"/></svg>
+<svg width="36" height="36" viewBox="0 0 24 24" fill="#FF6B2C" stroke="#FF6B2C" stroke-width="1.5" stroke-linejoin="round"><use href="#star"/></svg>
+<svg width="36" height="36" viewBox="0 0 24 24" fill="#FF6B2C" stroke="#FF6B2C" stroke-width="1.5" stroke-linejoin="round"><use href="#star"/></svg>
+<svg width="36" height="36" viewBox="0 0 24 24" stroke-width="1.5" stroke-linejoin="round"><use href="#star" fill="none" stroke="#52525B"/><g clip-path="url(#half)"><use href="#star" fill="#FF6B2C" stroke="#FF6B2C"/></g></svg>
+</div><b>4.5 / 5</b><span class="mu" style="text-decoration:underline">Clear</span></div></div>
+<div class="fld"><div><div class="lab">Platform</div><div class="box">PC<span class="mu">▾</span></div></div><div><div class="lab">Hours played</div><div class="box">86</div></div></div>
+<div class="btns"><div class="btn p">Write a review</div><div class="btn">Add to list</div></div>
+</div>
+</div></div></section>
+
+<nav class="tabs"><div class="wrap"><a class="on" href="#">Overview</a><a href="#">Reviews <span class="mu">2.1k</span></a><a href="#">Screenshots</a><a href="#">Play together <span class="mu">14</span></a></div></nav>
+
+<div class="wrap body">
+<main>
+<section class="s"><h2>About</h2>
+<p class="lead">An open-world action RPG set in the Lands Between, created by Hidetaka Miyazaki with author George R. R. Martin. Explore on foot or horseback, build your character your way, and take on enormous bosses alone or with other players.</p>
+<div class="det">
+<div><small>Developer</small><b>FromSoftware</b></div><div><small>Publisher</small><b>Bandai Namco</b></div>
+<div><small>Released</small><b>Feb 25, 2022</b></div><div><small>Genres</small><b>Action RPG, Open world</b></div>
+<div><small>Modes</small><b>Single-player, Co-op, PvP</b></div><div><small>Platforms</small><b>PC, PS4, PS5, Xbox One, Xbox Series X|S</b></div>
+</div></section>
+
+<section class="s"><h2>Screenshots</h2><div class="shots" style="overflow:hidden"><div class="ph shot">SCREENSHOT</div><div class="ph shot">SCREENSHOT</div><div class="ph shot">SCREENSHOT</div></div></section>
+
+<section class="s"><div class="hd"><h2>Reviews</h2><div class="sort"><span class="on">Popular</span><span>Recent</span><span>Friends</span></div></div>
+
+<article class="card rv"><div class="rh"><div class="av" style="background:#FF6B2C">M</div><div><b>@mira_plays</b><br><span class="pill" style="background:#4ADE8026;color:#4ADE80">Completed · 112h</span></div><div class="rr"><svg width="18" height="18" fill="#FF6B2C" stroke="#FF6B2C" stroke-width="1.5" stroke-linejoin="round"><use href="#star" width="18" height="18"/></svg>5</div></div>
+<p>Every direction I wandered had something waiting. The first time a boss wiped me and I immediately wanted another go is the reason I finished it.</p>
+<div class="rf"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>482</span><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>34</span></div></article>
+
+<article class="card rv"><div class="rh"><div class="av" style="background:#D4D4D8">K</div><div><b>@kareem.g</b><br><span class="pill" style="background:#60A5FA26;color:#60A5FA">Playing · 38h</span></div><div class="rr"><svg width="18" height="18" fill="#FF6B2C" stroke="#FF6B2C" stroke-width="1.5" stroke-linejoin="round"><use href="#star" width="18" height="18"/></svg>4</div></div>
+<p>Stunning world, but I wish the map told me more. Summoning a friend for the hardest fights made them fun instead of frustrating.</p>
+<div class="rf"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>217</span><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>12</span></div></article>
+
+<div class="ad native"><div class="th"></div><div><small>ADVERTISEMENT</small><div style="font-weight:600;color:var(--text);margin-top:2px">Native ad slot</div><div>AdSlot name="game-reviews" · one after every 2 to 3 reviews</div></div></div>
+
+<article class="card rv"><div class="rh"><div class="av" style="background:#71717A">D</div><div><b>@dr.pixel</b><br><span class="pill" style="background:#F8717126;color:#F87171">Dropped · 14h</span></div><div class="rr"><svg width="18" height="18" fill="#FF6B2C" stroke="#FF6B2C" stroke-width="1.5" stroke-linejoin="round"><use href="#star" width="18" height="18"/></svg>3.5</div></div>
+<p>Great ideas, just not for me. I like knowing where I am going and this game fights you on that.</p>
+<div class="rf"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>96</span><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>9</span></div></article>
+<div class="more">Show more reviews</div>
+</section>
+</main>
+
+<aside>
+<div class="ad rect"><small>ADVERTISEMENT</small><div style="text-align:center">300 × 250<br>AdSlot name="game-sidebar"</div><div></div></div>
+
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Play together</h2><span class="mu" style="font-size:13px">14 open</span></div>
+<div class="ses"><div class="t"><div><b>Co-op boss runs</b><div class="mu" style="font-size:13px">@sam_t · Tonight, 9:00 PM</div></div><span class="mu" style="font-size:12px;white-space:nowrap">2 of 4 joined</span></div><div class="mu" style="font-size:13px">PC · Mic · English</div><div class="btn o">Request to join</div></div>
+<div class="ses"><div class="t"><div><b>Evening co-op, all welcome</b><div class="mu" style="font-size:13px">@kareem.g · Now</div></div><span class="mu" style="font-size:12px;white-space:nowrap">1 of 3 joined</span></div><div class="mu" style="font-size:13px">PlayStation 5 · No mic · Casual</div><div class="btn o">Request to join</div></div>
+<div class="btn p" style="margin-top:12px;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>Post a session</div></div>
+
+<div class="card"><h2>Friends who play this</h2>
+<div class="fr"><div class="av" style="background:#FF6B2C">N</div><b style="flex:1;font-weight:500">@noor</b><span class="pill" style="margin:0;background:#4ADE8026;color:#4ADE80">Completed</span><span class="mu" style="width:20px;text-align:right">5</span></div>
+<div class="fr"><div class="av" style="background:#D4D4D8">S</div><b style="flex:1;font-weight:500">@sam_t</b><span class="pill" style="margin:0;background:#60A5FA26;color:#60A5FA">Playing</span><span class="mu" style="width:20px;text-align:right">4</span></div>
+<div class="fr"><div class="av" style="background:#71717A">L</div><b style="flex:1;font-weight:500">@layla.w</b><span class="pill" style="margin:0;background:#A1A1AA26;color:#A1A1AA">Backlog</span><span class="mu" style="width:20px;text-align:right">—</span></div></div>
+
+<div class="card"><h2>Community ratings</h2>
+<div class="bar"><span style="width:12px;text-align:right">5</span><div class="tr"><div style="width:58%"></div></div><span style="width:34px;text-align:right">58%</span></div>
+<div class="bar"><span style="width:12px;text-align:right">4</span><div class="tr"><div style="width:27%"></div></div><span style="width:34px;text-align:right">27%</span></div>
+<div class="bar"><span style="width:12px;text-align:right">3</span><div class="tr"><div style="width:9%"></div></div><span style="width:34px;text-align:right">9%</span></div>
+<div class="bar"><span style="width:12px;text-align:right">2</span><div class="tr"><div style="width:4%"></div></div><span style="width:34px;text-align:right">4%</span></div>
+<div class="bar" style="margin:0"><span style="width:12px;text-align:right">1</span><div class="tr"><div style="width:2%"></div></div><span style="width:34px;text-align:right">2%</span></div></div>
+
+<div class="card"><h2>In lists</h2>
+<a class="lst"><b>Games that ate my winter</b><div class="mu" style="font-size:13px">@mira_plays · 24 games</div></a>
+<a class="lst"><b>Best co-op games</b><div class="mu" style="font-size:13px">@sam_t · 40 games</div></a>
+<a class="lst" style="margin:0"><b>Open worlds worth the time</b><div class="mu" style="font-size:13px">@noor · 18 games</div></a></div>
+
+<div class="card"><h2>Similar games</h2><div class="sim"><div><div class="ph" style="font-size:11px">COVER</div><div>Dark Souls III</div></div><div><div class="ph" style="font-size:11px">COVER</div><div>Sekiro</div></div><div><div class="ph" style="font-size:11px">COVER</div><div>Bloodborne</div></div></div></div>
+</aside>
+</div>
+
+<footer><div class="wrap">
+<div class="ad lb"><small>ADVERTISEMENT</small><div style="text-align:center">728 × 90 · AdSlot name="footer"</div></div>
+<div class="fl"><span>About</span><span>Privacy</span><span>Terms</span><span>Report a problem</span></div>
+<div class="mu" style="font-size:12px">[DATA SOURCE ATTRIBUTION] · © Sharkny</div>
+</div></footer>
+
+<nav class="tb"><a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>Home</a><a class="on" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Games</a><a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Play</a><a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>You</a></nav>
+</body>
+</html>
