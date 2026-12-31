@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Container } from '@/components/layout/PageShell';
-import { Tabs } from '@/components/ui/Tabs';
 import { getGameCached } from '@/lib/api/server';
 import { games } from '@/lib/api/mock-data';
 import { formatCount } from '@/lib/utils';
 import { GameHero, formatDate } from '@/features/games/GameHero';
+import { GameTabs } from '@/features/games/GameTabs';
 import { LibraryCard } from '@/features/games/LibraryCard';
 import { ReviewList } from '@/features/games/ReviewList';
 import { Sidebar } from '@/features/games/Sidebar';
@@ -44,14 +44,7 @@ export default async function GamePage({ params }: Props) {
         <LibraryCard game={game} />
       </GameHero>
       <Container className="pb-12">
-        <Tabs
-          label="Game sections" active="overview" className="sticky top-16 z-10 bg-bg"
-          items={[
-            { id: 'overview', label: 'Overview', href: '#about' },
-            { id: 'reviews', label: 'Reviews', count: undefined, href: '#reviews' },
-            { id: 'screenshots', label: 'Screenshots', href: '#screenshots' },
-          ]}
-        />
+        <GameTabs />
         <div className="mt-8 grid gap-10 md:grid-cols-[1fr_340px]">
           <div className="flex min-w-0 flex-col gap-10">
             <section id="about" className="scroll-mt-32">
