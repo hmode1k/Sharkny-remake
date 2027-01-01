@@ -82,7 +82,7 @@ The designs still show it in a few places. **Do not build any of it**: the nav l
 4. Game page and Browse Games, search dropdown, full-screen phone search, results page. **DONE**.
 5. Add-to-library and Write-a-review modals (bottom sheets on phone).
 6. Profile pages (own and other view) with the 5 tabs, edit profile, followers/following lists. **DONE** (mock data; pages with no ads live in the `(plain)` route group).
-7. Home feed, notifications, lists. Lists **DONE** (list page, Lists index, Add to list popup, create/edit/delete). Feed and notifications still to do.
+7. Home feed, notifications, lists. **DONE** (feed on the home page for signed-in users, notifications page in the `(plain)` group, lists with create/edit/delete).
 8. Settings, dialogs (report, request a game, confirms), empty states, 404.
 9. Polish: loading and error states, keyboard and screen-reader pass, 390px pass, metadata for public pages.
 
