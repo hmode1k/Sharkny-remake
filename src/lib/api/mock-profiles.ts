@@ -8,6 +8,7 @@ import { listsOfUser } from './mock-lists';
 const myFollows = new Set(['u1', 'u2', 'u3', 'u6']);
 const followsMe = new Set(['u1', 'u3', 'u4', 'u7', 'u8', 'u9', 'u10', 'u11', 'u12']);
 const blocked = new Set<string>();
+export const blockedProfiles = () => people.filter((x) => blocked.has(x.id));
 export const followedIds = () => myFollows;
 export const isFollowing = (id: string) => myFollows.has(id);
 const linked: LinkedAccount[] = [

@@ -17,6 +17,7 @@ import { ListCard } from '@/features/lists/ListCard';
 import { useListsSearch } from '@/features/lists/hooks';
 import { FollowButton } from '@/features/profile/FollowButton';
 import { searchHref, useDebounced, useRecentMutations, useSearchPeople } from './hooks';
+import { RequestGameDialog } from '@/features/safety/RequestGameDialog';
 import { Suggestions } from './Suggestions';
 
 const tabs = ['top', 'games', 'people', 'lists'] as const;
@@ -112,6 +113,7 @@ export function SearchView() {
   const q = (params.get('q') ?? '').trim();
   const tab = (tabs as readonly string[]).includes(params.get('tab') ?? '') ? (params.get('tab') as Tab) : 'top';
   const [text, setText] = useState(q);
+  const [request, setRequest] = useState(false);
   const debounced = useDebounced(text.trim(), 300);
   const { add } = useRecentMutations();
 
@@ -141,9 +143,13 @@ export function SearchView() {
             <h1 className="mt-6 text-2xl font-bold md:text-3xl">Results for “{q}”</h1>
             <Results q={q} tab={tab} />
           </div>
-          <aside className="hidden md:mt-6 md:block" aria-label="Sponsored"><AdSlot name="search-sidebar" /></aside>
+          <aside className="hidden flex-col gap-5 md:mt-6 md:flex" aria-label="Sponsored">
+            <AdSlot name="search-sidebar" />
+            <section className="rounded-card border border-line bg-surface-1 p-5"><h2 className="font-bold">Can’t find a game?</h2><p className="mt-1 text-sm text-muted">Tell us and we will try to add it to the database.</p><Button className="mt-4 w-full" onClick={() => setRequest(true)}>Request a game</Button></section>
+          </aside>
         </div>
       )}
+      <RequestGameDialog open={request} onClose={() => setRequest(false)} initialName={q} />
     </div>
   );
 }

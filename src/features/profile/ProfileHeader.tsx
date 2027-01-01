@@ -2,7 +2,12 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Camera, Lock, Pencil, Share2 } from 'lucide-react';
+import { Camera, Lock, Pencil, Settings, Share2 } from 'lucide-react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ActionMenu } from '@/components/ui/ActionMenu';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { getApi } from '@/lib/api/client';
+import { ReportDialog } from '@/features/safety/ReportDialog';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -16,6 +21,9 @@ export function ProfileHeader({ username, children }: { username: string; childr
   const own = useIsOwn(username);
   const path = usePathname();
   const [copied, setCopied] = useState(false);
+  const [dialog, setDialog] = useState<'block' | 'report' | null>(null);
+  const qc = useQueryClient();
+  const block = useMutation({ mutationFn: (id: string) => getApi().block(id), onSuccess: () => { setDialog(null); qc.invalidateQueries(); } });
   const base = `/u/${username}`;
   const active = ['library', 'reviews', 'lists', 'activity'].find((t) => path.startsWith(`${base}/${t}`)) ?? 'overview';
 
@@ -52,6 +60,8 @@ export function ProfileHeader({ username, children }: { username: string; childr
                 <FollowButton profile={p} />
               )}
               <Button aria-label="Copy profile link" onClick={share} className="px-3"><Share2 size={18} aria-hidden />{copied && <span className="text-sm">Copied</span>}</Button>
+              {own ? <Button href="/settings" aria-label="Settings" className="px-3"><Settings size={18} aria-hidden /></Button>
+                : <ActionMenu label={`More actions for @${p.username}`} items={[{ label: `Block @${p.username}`, danger: true, onSelect: () => setDialog('block') }, { label: 'Report profile', onSelect: () => setDialog('report') }]} />}
             </div>
             <div className="min-w-0 basis-full md:basis-0 md:flex-1 md:pb-2">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -83,6 +93,9 @@ export function ProfileHeader({ username, children }: { username: string; childr
             ]} />
         </div>
       </header>
+      <ConfirmDialog open={dialog === 'block'} onClose={() => setDialog(null)} title={`Block @${p.username}?`} confirmLabel="Block" pending={block.isPending}
+        body="They will not be able to follow you or see your profile. You will stop following each other." onConfirm={() => block.mutate(p.id)} />
+      <ReportDialog open={dialog === 'report'} onClose={() => setDialog(null)} target={{ type: 'profile', id: p.id }} title="Report profile" />
       <div className="mx-auto w-full max-w-page px-4 py-8 md:px-10">
         {locked ? (
           <div className="rounded-card border border-line bg-surface-1 p-10 text-center">
