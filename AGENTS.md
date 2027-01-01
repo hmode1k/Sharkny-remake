@@ -81,7 +81,7 @@ The designs still show it in a few places. **Do not build any of it**: the nav l
 3. Auth pages (login, signup) and onboarding (3 steps), against the mock session.
 4. Game page and Browse Games, search dropdown, full-screen phone search, results page.
 5. Add-to-library and Write-a-review modals (bottom sheets on phone).
-6. Profile pages (own and other view) with the 5 tabs, edit profile, followers/following lists.
+6. Profile pages (own and other view) with the 5 tabs, edit profile, followers/following lists. **DONE** (mock data; pages with no ads live in the `(plain)` route group).
 7. Home feed, notifications, lists (list page, create/edit).
 8. Settings, dialogs (report, request a game, confirms), empty states, 404.
 9. Polish: loading and error states, keyboard and screen-reader pass, 390px pass, metadata for public pages.

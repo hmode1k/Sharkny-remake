@@ -15,7 +15,7 @@ export interface SharknyApi {
 
   // ---- profiles
   getProfile(username: string): Promise<T.Profile | null>;
-  updateProfile(patch: Partial<Pick<T.Profile, 'displayName' | 'bio' | 'tags' | 'platforms' | 'isPrivate' | 'libraryAudience' | 'showPlayingNow' | 'onboarded'>> & { username?: string }): Promise<T.Profile>;
+  updateProfile(patch: Partial<Pick<T.Profile, 'displayName' | 'bio' | 'tags' | 'platforms' | 'isPrivate' | 'libraryAudience' | 'showPlayingNow' | 'onboarded' | 'avatarUrl' | 'bannerUrl'>> & { username?: string }): Promise<T.Profile>;
   uploadImage(kind: 'avatar' | 'banner', file: File): Promise<string>;           // returns public URL
   getPins(username: string): Promise<{ games: T.Game[]; list: T.GameList | null }>;
   setPins(input: { gameIds: number[]; listId: string | null }): Promise<void>; // gameIds max 4, in order
@@ -70,6 +70,7 @@ export interface SharknyApi {
   // ---- feed
   getFeed(tab: 'following' | 'trending', opts: { filter?: 'all' | 'library' | 'reviews' | 'lists'; cursor?: string }): Promise<T.Page<T.Activity>>;
   getUserActivity(username: string, opts: { filter?: string; cursor?: string }): Promise<T.Page<T.Activity>>;
+  getUserYearStats(username: string): Promise<{ year: number; gamesFinished: number; hoursPlayed: number; reviewsWritten: number; listsMade: number }>;
   getContinuePlaying(): Promise<T.LibraryEntry[]>;
   getTrendingGames(): Promise<T.Game[]>;
 

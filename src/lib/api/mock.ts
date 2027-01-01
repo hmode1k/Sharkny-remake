@@ -2,34 +2,10 @@
 // Any method not implemented yet throws a clear error so missing work is obvious.
 // Build 2 in AGENTS.md ("Mock data and API") fills this in.
 import type { SharknyApi } from './index';
-import type { Game, LibraryEntry, Profile, Review } from '../types';
-import { defaultDistribution, friendsByGame, games, initialLibrary, listsByGame, ratingDistribution, reviews, similarByGame, users } from './mock-data';
-
-const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms));
-
-export const demoProfile: Profile = {
-  id: 'u-demo',
-  username: 'yazan',
-  displayName: 'Yazan',
-  bio: 'Roguelikes, co-op and late night ranked.',
-  avatarUrl: null,
-  bannerUrl: null,
-  tags: ['Roguelike fan', 'Co-op'],
-  platforms: ['PC', 'Switch'],
-  isPrivate: false,
-  libraryAudience: 'everyone',
-  showPlayingNow: true,
-  onboarded: true,
-  followersCount: 312,
-  followingCount: 148,
-  gamesCount: 86,
-  reviewsCount: 24,
-  listsCount: 5,
-};
-
-const library = new Map<number, LibraryEntry>(initialLibrary.map((e) => [e.gameId, e]));
-const likes = new Set<string>();
-const byId = (id: number) => games.find((x) => x.id === id);
+import type { Game, LibraryEntry, Review } from '../types';
+import { delay, demoProfile, library, likes, byId } from './mock-state';
+import { profileApi } from './mock-profiles';
+import { defaultDistribution, friendsByGame, games, listsByGame, ratingDistribution, reviews, similarByGame, users } from './mock-data';
 
 function createMockApi(impl: Partial<SharknyApi>): SharknyApi {
   return new Proxy(impl as SharknyApi, {
@@ -43,7 +19,10 @@ function createMockApi(impl: Partial<SharknyApi>): SharknyApi {
   });
 }
 
+export { demoProfile };
+
 export const mockApi = createMockApi({
+  ...profileApi,
   async getSession() {
     await delay();
     return { userId: demoProfile.id, profile: demoProfile };
