@@ -15,7 +15,7 @@ export interface SharknyApi {
 
   // ---- profiles
   getProfile(username: string): Promise<T.Profile | null>;
-  updateProfile(patch: Partial<Pick<T.Profile, 'displayName' | 'bio' | 'tags' | 'platforms' | 'isPrivate' | 'libraryAudience' | 'showPlayingNow' | 'onboarded'>> & { username?: string }): Promise<T.Profile>;
+  updateProfile(patch: Partial<Pick<T.Profile, 'displayName' | 'bio' | 'tags' | 'platforms' | 'isPrivate' | 'libraryAudience' | 'showPlayingNow' | 'onboarded' | 'avatarUrl' | 'bannerUrl'>> & { username?: string }): Promise<T.Profile>;
   uploadImage(kind: 'avatar' | 'banner', file: File): Promise<string>;           // returns public URL
   getPins(username: string): Promise<{ games: T.Game[]; list: T.GameList | null }>;
   setPins(input: { gameIds: number[]; listId: string | null }): Promise<void>; // gameIds max 4, in order
