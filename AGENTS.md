@@ -85,7 +85,7 @@ The designs still show it in a few places. **Do not build any of it**: the nav l
 7. Home feed, notifications, lists. **DONE** (feed on the home page for signed-in users, notifications page in the `(plain)` group, lists with create/edit/delete).
 8. DONE: Settings, dialogs (report, request a game, confirms), empty states, 404.
 9. Polish: loading and error states, keyboard and screen-reader pass, 390px pass, metadata for public pages.
-10. Real Supabase backend (owner decision: done together with step 11): auth, database, IGDB Edge Function, replace mocks with `supabase.ts`.
+10. Real Supabase backend. **Schema DONE** (`supabase/migrations`, see `docs/backend-notes.md`); still to do: Edge Functions (IGDB, media-upload), `supabase.ts`, replace mocks.
 11. Posts (after step 10): text posts with optional game tag, images (compressed in the browser to about 250 KB WebP, max 1600px), likes and comments, mixed into the feed with filters All / Posts / Activity. Images are stored on Cloudflare R2 (free egress), uploaded through a Supabase Edge Function that returns a one-time upload URL (R2 keys never reach the browser); the database keeps only the image URL. Video: links only (YouTube etc.) at first, no uploads. Needs new API functions and a moderation path (report and delete already exist as dialogs).
 
 ## Working rules
