@@ -2,7 +2,8 @@
 import type { SharknyApi } from './index';
 import type { Activity, Game, GameList, LibraryEntry, LibraryStatus, LinkedAccount, Page, Profile } from '../types';
 import { delay, demoProfile, library } from './mock-state';
-import { demoUser, games, listsByUser, people, pinsByUser, reviews, users } from './mock-data';
+import { games, people, pinsByUser, reviews } from './mock-data';
+import { listsOfUser } from './mock-lists';
 
 const myFollows = new Set(['u1', 'u2', 'u3', 'u6']);
 const followsMe = new Set(['u1', 'u3', 'u4', 'u7', 'u8', 'u9', 'u10', 'u11', 'u12']);
@@ -49,14 +50,7 @@ function page<T>(all: T[], cursor: string | undefined, size: number): Page<T> {
   return { items: all.slice(start, start + size), nextCursor: start + size < all.length ? String(start + size) : null };
 }
 
-function listsOf(p: Profile): GameList[] {
-  if (listsByUser[p.username]) return listsByUser[p.username];
-  const owner = users.find((u) => u.id === p.id) ?? demoUser;
-  return [1, 2].map((n) => ({
-    id: `g-${p.username}-${n}`, owner, title: n === 1 ? `${p.displayName}'s favorites` : 'Games to revisit', description: '', visibility: 'public' as const, isRanked: false,
-    itemCount: 6 + n * 4, likeCount: 20 * n, commentCount: 0, likedByMe: false, coverGames: games.slice(n, n + 4).map((g) => ({ id: g.id, coverUrl: null })), updatedAt: '2026-12-01T00:00:00Z',
-  }));
-}
+const listsOf = (p: Profile): GameList[] => listsOfUser(p.username);
 
 function peopleList(p: Profile, kind: 'followers' | 'following' | 'mutual'): Profile[] {
   if (p.id === demoProfile.id) {

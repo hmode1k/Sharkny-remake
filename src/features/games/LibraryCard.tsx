@@ -6,6 +6,7 @@ import { StatusDot, statusMeta } from '@/components/ui/Pill';
 import { cn } from '@/lib/utils';
 import type { Game, LibraryStatus } from '@/lib/types';
 import { useSession } from '@/features/auth/hooks';
+import { AddToListModal } from '@/features/lists/AddToListModal';
 import { LibraryModal } from './LibraryModal';
 import { ReviewModal } from './ReviewModal';
 import { useGame, useLibraryMutations } from './hooks';
@@ -20,7 +21,7 @@ export function LibraryCard({ game }: { game: Pick<Game, 'id' | 'slug' | 'name' 
   const { save, remove } = useLibraryMutations(game.slug, game.id);
   const entry = data?.myEntry ?? null;
   const [hours, setHours] = useState<string | null>(null);
-  const [modal, setModal] = useState<'review' | 'library' | null>(null);
+  const [modal, setModal] = useState<'review' | 'library' | 'list' | null>(null);
 
   if (session.isLoading || !data) return <div className="min-h-[360px] animate-pulse rounded-card border border-line bg-surface-1" aria-busy />;
   if (!session.data) {
@@ -85,7 +86,7 @@ export function LibraryCard({ game }: { game: Pick<Game, 'id' | 'slug' | 'name' 
 
       <div className="mt-5 grid grid-cols-2 gap-3">
         <Button variant="primary" disabled={!entry} title={entry ? undefined : 'Add the game to your library first'} onClick={() => setModal('review')}>Write a review</Button>
-        <Button variant="outline" className="border-line-strong text-text hover:bg-surface-2">Add to list</Button>
+        <Button variant="outline" className="border-line-strong text-text hover:bg-surface-2" onClick={() => setModal('list')}>Add to list</Button>
       </div>
       {entry && (
         <div className="mt-4 flex gap-5 text-sm">
@@ -93,6 +94,7 @@ export function LibraryCard({ game }: { game: Pick<Game, 'id' | 'slug' | 'name' 
           <button type="button" onClick={() => remove.mutate()} className="text-muted underline hover:text-danger">Remove from library</button>
         </div>
       )}
+      <AddToListModal open={modal === 'list'} onClose={() => setModal(null)} game={game} />
       <ReviewModal open={modal === 'review'} onClose={() => setModal(null)} game={game} entry={entry} />
       <LibraryModal open={modal === 'library'} onClose={() => setModal(null)} game={game} entry={entry} />
     </div>
