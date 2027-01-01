@@ -78,13 +78,15 @@ The designs still show it in a few places. **Do not build any of it**: the nav l
 ## Build order (do one step at a time, run `npm run build` and `npm run lint` after each, commit after each)
 1. **DONE:** setup, tokens, fonts, `ui/` components (Button, Chip, Pill/StatusPill, Avatar, Switch, Input, Tabs, Modal, StarRating, CoverImage), `TopNav`, `BottomTabBar`, `Footer`, `AdSlot`, `getApi()` + skeleton `mock.ts`. See `/styleguide`. (Still missing: Toast.)
 2. Mock data and API (`mock.ts`) with enough data for all pages.
-3. Auth pages (login, signup) and onboarding (3 steps), against the mock session.
+3. DONE: Auth pages (login, signup) and onboarding (3 steps), against the mock session (route group `(auth)`, no nav or ads; mock session defaults to signed in, Log out is in Settings).
 4. Game page and Browse Games, search dropdown, full-screen phone search, results page. **DONE**.
 5. Add-to-library and Write-a-review modals (bottom sheets on phone).
 6. Profile pages (own and other view) with the 5 tabs, edit profile, followers/following lists. **DONE** (mock data; pages with no ads live in the `(plain)` route group).
 7. Home feed, notifications, lists. **DONE** (feed on the home page for signed-in users, notifications page in the `(plain)` group, lists with create/edit/delete).
 8. DONE: Settings, dialogs (report, request a game, confirms), empty states, 404.
 9. Polish: loading and error states, keyboard and screen-reader pass, 390px pass, metadata for public pages.
+10. Real Supabase backend (owner decision: done together with step 11): auth, database, IGDB Edge Function, replace mocks with `supabase.ts`.
+11. Posts (after step 10): text posts with optional game tag, images (compressed in the browser to about 250 KB WebP, max 1600px), likes and comments, mixed into the feed with filters All / Posts / Activity. Images are stored on Cloudflare R2 (free egress), uploaded through a Supabase Edge Function that returns a one-time upload URL (R2 keys never reach the browser); the database keeps only the image URL. Video: links only (YouTube etc.) at first, no uploads. Needs new API functions and a moderation path (report and delete already exist as dialogs).
 
 ## Working rules
 - Small, runnable steps; commit with clear messages. Do not leave the app broken between commits.

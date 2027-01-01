@@ -1,6 +1,7 @@
 // Mock implementation of SharknyApi. FOUNDATION SKELETON: only a few methods exist.
 // Any method not implemented yet throws a clear error so missing work is obvious.
 // Build 2 in AGENTS.md ("Mock data and API") fills this in.
+import { authApi } from './mock-auth';
 import type { SharknyApi } from './index';
 import type { Comment, Game, GameList, LibraryEntry, Review } from '../types';
 import { delay, demoProfile, library, likes, byId } from './mock-state';
@@ -30,10 +31,7 @@ export const mockApi = createMockApi({
   ...searchApi,
   ...feedApi,
   ...settingsApi,
-  async getSession() {
-    await delay();
-    return { userId: demoProfile.id, profile: demoProfile };
-  },
+  ...authApi,
   async getGame(slug) {
     await delay();
     const game = games.find((x) => x.slug === slug);
