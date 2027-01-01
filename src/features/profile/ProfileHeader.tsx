@@ -64,13 +64,13 @@ export function ProfileHeader({ username, children }: { username: string; childr
           </div>
           {p.bio && <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-[#d4d4d8]">{p.bio}</p>}
           {p.tags.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{p.tags.map((t) => <Pill key={t} className="px-3 py-1 text-[13px]">#{t}</Pill>)}</div>}
-          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 border-t border-line py-5">
+          <dl className="mt-6 flex justify-between gap-x-3 border-t border-line py-5 md:justify-start md:gap-x-8">
             {[
               ['Games', p.gamesCount, `${base}/library`], ['Reviews', p.reviewsCount, `${base}/reviews`], ['Lists', p.listsCount, `${base}/lists`],
               ['Followers', p.followersCount, `${base}/followers`], ['Following', p.followingCount, `${base}/following`],
             ].map(([label, n, href]) => (
               <Link key={label as string} href={href as string} className="group block">
-                <dd className="font-display text-2xl font-bold group-hover:text-accent">{formatCount(n as number)}</dd>
+                <dd className="font-display text-xl font-bold group-hover:text-accent md:text-2xl">{formatCount(n as number)}</dd>
                 <dt className="text-[13px] text-muted">{label}</dt>
               </Link>
             ))}

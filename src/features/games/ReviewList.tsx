@@ -12,7 +12,7 @@ import { useGameReviews, useLike, type ReviewSort } from './hooks';
 
 const sorts: { id: ReviewSort; label: string }[] = [{ id: 'popular', label: 'Popular' }, { id: 'recent', label: 'Recent' }, { id: 'friends', label: 'Friends' }];
 
-function LikeButton({ review }: { review: Review }) {
+export function LikeButton({ review }: { review: Review }) {
   const like = useLike(review.id);
   const [liked, setLiked] = useState(review.likedByMe);
   const count = review.likeCount + (liked === review.likedByMe ? 0 : liked ? 1 : -1);
