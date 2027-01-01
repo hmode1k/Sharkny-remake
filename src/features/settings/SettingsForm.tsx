@@ -109,6 +109,7 @@ function Form({ profile }: { profile: Profile }) {
     mutationFn: async () => { const api = getApi(); await api.updateProfile(priv); if (notif) await api.setNotificationSettings(notif); },
     onSuccess: async () => { await qc.invalidateQueries(); setNotif(null); setDone(true); },
   });
+  const logout = useMutation({ mutationFn: () => getApi().signOut(), onSuccess: async () => { await qc.invalidateQueries(); router.push('/login'); } });
   const del = useMutation({ mutationFn: () => getApi().deleteAccount(), onSuccess: () => router.push('/') });
   const reset = () => { setPriv(base); setNotif(null); setDialog(null); };
 
@@ -125,6 +126,7 @@ function Form({ profile }: { profile: Profile }) {
           <div className="mt-2">
             <Row title="Email" hint="yazan@email.com · verified"><Button className="min-h-10 px-4 text-sm" onClick={() => setDialog('email')}>Change</Button></Row>
             <Row title="Password" hint="Choose a new password"><Button className="min-h-10 px-4 text-sm" onClick={() => setDialog('password')}>Change</Button></Row>
+            <Row title="Log out" hint="Sign out on this device"><Button className="min-h-10 px-4 text-sm" onClick={() => logout.mutate()}>Log out</Button></Row>
           </div>
         </section>
 

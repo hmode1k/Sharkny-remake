@@ -41,7 +41,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
   const [nameState, setNameState] = useState<'idle' | 'ok' | 'taken'>('idle');
-  const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
+  const set = (k: keyof typeof f) => (v: string) => { setF((x) => ({ ...x, [k]: v })); setErrors((x) => ({ ...x, [k]: '' })); };
 
   const done = async (to: string) => { await qc.invalidateQueries(); router.push(to); };
   const submit = useMutation({
