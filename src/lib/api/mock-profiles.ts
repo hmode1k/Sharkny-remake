@@ -8,6 +8,8 @@ import { listsOfUser } from './mock-lists';
 const myFollows = new Set(['u1', 'u2', 'u3', 'u6']);
 const followsMe = new Set(['u1', 'u3', 'u4', 'u7', 'u8', 'u9', 'u10', 'u11', 'u12']);
 const blocked = new Set<string>();
+export const followedIds = () => myFollows;
+export const isFollowing = (id: string) => myFollows.has(id);
 const linked: LinkedAccount[] = [
   { provider: 'steam', handle: 'yazan_plays', showOnProfile: true },
   { provider: 'discord', handle: 'yazan#0420', showOnProfile: false },
@@ -61,6 +63,24 @@ function peopleList(p: Profile, kind: 'followers' | 'following' | 'mutual'): Pro
   const rot = idx(p) % others.length;
   const rotated = [...others.slice(rot), ...others.slice(0, rot)];
   return kind === 'mutual' ? rotated.filter((x) => myFollows.has(x.id)).slice(0, 4) : rotated.slice(0, kind === 'followers' ? 12 : 9);
+}
+
+/** Fake recent activity of one person (newest first). Times are relative to now and spread by person so feeds interleave. */
+export function buildActivities(p: Profile): Activity[] {
+  const actor = { id: p.id, username: p.username, displayName: p.displayName, avatarUrl: p.avatarUrl };
+  const hours = [3, 5, 48, 120, 144, 340, 500, 720, 900, 1300];
+  const base: Omit<Activity, 'id' | 'createdAt'>[] = [];
+  const lib = entriesOf(p);
+  lib.filter((e) => e.status === 'playing').slice(0, 2).forEach((e) => base.push({ actor, type: 'started', game: e.game, payload: { platform: e.platform ?? undefined }, likeCount: 2, commentCount: 0, likedByMe: false }));
+  listsOf(p).slice(0, 2).forEach((l) => base.push({ actor, type: 'list_created', list: l, payload: {}, likeCount: 5, commentCount: 1, likedByMe: false }));
+  lib.filter((e) => e.status === 'completed').slice(0, 3).forEach((e) => base.push({ actor, type: 'finished', game: e.game, payload: { platform: e.platform ?? undefined, hours: e.hours ?? undefined, rating: e.rating ?? undefined }, likeCount: 9, commentCount: 2, likedByMe: false }));
+  reviews.filter((r) => r.user.username === p.username).slice(0, 2).forEach((r) => base.push({ actor, type: 'reviewed', game: r.game, review: r, payload: {}, likeCount: r.likeCount, commentCount: r.commentCount, likedByMe: false }));
+  const order = ['started', 'list_created', 'finished', 'reviewed'];
+  base.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+  const now = Date.now();
+  const items: Activity[] = base.map((b, i) => ({ ...b, id: `a-${p.username}-${i}`, createdAt: new Date(now - (hours[i % hours.length] * 60 + idx(p) * 37) * 60_000).toISOString() }));
+  items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return items;
 }
 
 export const profileApi: Partial<SharknyApi> = {
@@ -167,19 +187,7 @@ export const profileApi: Partial<SharknyApi> = {
     await delay();
     const p = find(username);
     if (!p) return { items: [], nextCursor: null };
-    const actor = { id: p.id, username: p.username, displayName: p.displayName, avatarUrl: p.avatarUrl };
-    const hours = [3, 5, 48, 120, 144, 340, 500, 720, 900, 1300];
-    const base: Omit<Activity, 'id' | 'createdAt'>[] = [];
-    const lib = entriesOf(p);
-    lib.filter((e) => e.status === 'playing').slice(0, 2).forEach((e) => base.push({ actor, type: 'started', game: e.game, payload: { platform: e.platform ?? undefined }, likeCount: 2, commentCount: 0, likedByMe: false }));
-    listsOf(p).slice(0, 2).forEach((l) => base.push({ actor, type: 'list_created', list: l, payload: {}, likeCount: 5, commentCount: 1, likedByMe: false }));
-    lib.filter((e) => e.status === 'completed').slice(0, 3).forEach((e) => base.push({ actor, type: 'finished', game: e.game, payload: { platform: e.platform ?? undefined, hours: e.hours ?? undefined, rating: e.rating ?? undefined }, likeCount: 9, commentCount: 2, likedByMe: false }));
-    reviews.filter((r) => r.user.username === username).slice(0, 2).forEach((r) => base.push({ actor, type: 'reviewed', game: r.game, review: r, payload: {}, likeCount: r.likeCount, commentCount: r.commentCount, likedByMe: false }));
-    const order = ['started', 'list_created', 'finished', 'reviewed'];
-    base.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
-    const now = Date.now();
-    let items: Activity[] = base.map((b, i) => ({ ...b, id: `a-${username}-${i}`, createdAt: new Date(now - hours[i % hours.length] * 3600_000).toISOString() }));
-    items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    let items = buildActivities(p);
     if (filter === 'library') items = items.filter((a) => a.type === 'started' || a.type === 'finished');
     if (filter === 'reviews') items = items.filter((a) => a.type === 'reviewed');
     if (filter === 'lists') items = items.filter((a) => a.type === 'list_created');
