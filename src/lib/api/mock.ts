@@ -6,6 +6,7 @@ import type { Comment, Game, GameList, LibraryEntry, Review } from '../types';
 import { delay, demoProfile, library, likes, byId } from './mock-state';
 import { profileApi } from './mock-profiles';
 import { searchApi } from './mock-search';
+import { feedApi } from './mock-feed';
 import { comments, me, ownerOf, store } from './mock-lists';
 import { defaultDistribution, friendsByGame, games, ratingDistribution, reviews, similarByGame, users } from './mock-data';
 
@@ -26,13 +27,10 @@ export { demoProfile };
 export const mockApi = createMockApi({
   ...profileApi,
   ...searchApi,
+  ...feedApi,
   async getSession() {
     await delay();
     return { userId: demoProfile.id, profile: demoProfile };
-  },
-  async getUnreadCount() {
-    await delay(100);
-    return 3;
   },
   async getGame(slug) {
     await delay();
