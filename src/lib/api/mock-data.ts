@@ -54,8 +54,35 @@ const u = (id: string, username: string, displayName: string): Pick<Profile, 'id
   ({ id, username, displayName, avatarUrl: null });
 export const users = [
   u('u1', 'nora', 'Nora'), u('u2', 'kareem', 'Kareem'), u('u3', 'lina', 'Lina'),
-  u('u4', 'samer', 'Samer'), u('u5', 'maya', 'Maya'), u('u6', 'omar', 'Omar'),
+  u('u4', 'samer', 'Samer'), u('u5', 'maya', 'Maya'), u('u6', 'omar', 'Omar'), u('u7', 'mira_plays', 'Mira'),
+  u('u8', 'hades_fan', 'Hades Fan'), u('u9', 'hadesrunner', 'Ahmad'), u('u10', 'nyx_plays', 'Nyx'), u('u11', 'sam_t', 'Sam'),
+  u('u12', 'kaito', 'Kaito'), u('u13', 'rania', 'Rania'), u('u14', 'zed', 'Zed'), u('u15', 'dana', 'Dana'),
 ];
+export const demoUser = u('u-demo', 'yazan', 'Yazan');
+
+const bios: Record<string, [string, string[]]> = {
+  mira_plays: ['Soulslikes, cozy sims and the occasional 100% run. Always up for co-op. Reviews are honest, spoilers are tagged.', ['soulslike', 'co-op', 'completionist']],
+  nora: ['Bosses, lore and late night runs.', ['soulslike', 'lore']],
+  kareem: ['Open worlds and slow mornings.', ['open world']],
+  lina: ['Co-op summons and cozy games.', ['co-op', 'cozy']],
+  samer: ['Backlog never ends.', ['backlog']],
+  maya: ['Platformers and speedruns.', ['platformer', 'speedrun']],
+  omar: ['RPGs and turn-based tactics.', ['rpg']],
+  hades_fan: ['Roguelikes and rhythm games.', ['roguelike']],
+  hadesrunner: ['Speedruns, heat 32 club.', ['speedrun']],
+  nyx_plays: ['Plays Hades, Hades II.', ['roguelike']],
+  sam_t: ['Lists about co-op games.', ['co-op']],
+  kaito: ['Souls-likes and strategy.', ['soulslike', 'strategy']],
+  rania: ['Story games and cozy sims.', ['story']],
+  zed: ['Indies only.', ['indie']],
+  dana: ['Puzzle and platform games.', ['puzzle']],
+};
+const counts = (i: number) => ({ followersCount: 40 + ((i * 97) % 1160), followingCount: 30 + ((i * 53) % 300), gamesCount: 20 + ((i * 41) % 190), reviewsCount: 3 + ((i * 7) % 50), listsCount: 1 + (i % 8) });
+/** Full profiles of every fake person (the demo user is in mock.ts). */
+export const people: Profile[] = users.map((x, i) => ({
+  ...x, bio: bios[x.username]?.[0] ?? '', bannerUrl: null, tags: bios[x.username]?.[1] ?? [], platforms: ['PC'],
+  isPrivate: false, libraryAudience: 'everyone' as const, showPlayingNow: true, onboarded: true, ...counts(i),
+}));
 
 const demoGame = (id: number) => games.find((x) => x.id === id)!;
 const rv = (n: number, userIdx: number, gameId: number, body: string, rating: number, status: Review['status'], hours: number, likes: number, comments: number, platform = 'PC'): Review => {
@@ -76,6 +103,11 @@ export const reviews: Review[] = [
   rv(6, 5, 1, 'Put it on hold for the DLC. The base game alone is worth the price.', 8, 'on_hold', 70, 64, 3, 'Xbox Series X|S'),
   rv(7, 0, 2, 'Every run feels different and the story keeps moving even when you lose.', 10, 'completed', 60, 220, 12),
   rv(8, 1, 3, 'Atmosphere and music are unmatched. The map is a maze but worth it.', 9, 'completed', 45, 130, 8),
+  rv(9, 6, 7, 'The assist mode is the best accessibility feature I have seen. I finished it and then went back for every strawberry.', 10, 'completed', 12, 260, 15, 'Switch'),
+  rv(10, 6, 2, 'Short runs, huge payoff. The dialogue never repeats.', 9, 'completed', 64, 140, 7),
+  rv(11, 6, 8, 'Long, cozy and a little too good. Started in November, still not done.', 9, 'playing', 210, 96, 4),
+  { ...rv(12, 0, 1, 'Still figuring out the builds. Loving it.', 9, 'playing', 86, 18, 2), user: demoUser, id: 'r-demo-1' },
+  { ...rv(13, 0, 2, 'One more run turned into twenty.', 10, 'completed', 60, 33, 3), user: demoUser, id: 'r-demo-2' },
 ];
 
 const entry = (gameId: number, e: Partial<LibraryEntry> & { status: LibraryEntry['status'] }): LibraryEntry => {
@@ -85,6 +117,12 @@ const entry = (gameId: number, e: Partial<LibraryEntry> & { status: LibraryEntry
 export const initialLibrary: LibraryEntry[] = [
   entry(1, { status: 'playing', rating: 9, platform: 'PC', hours: 86 }),
   entry(2, { status: 'completed', rating: 10, platform: 'PC', hours: 60 }),
+  entry(7, { status: 'completed', rating: 9, platform: 'Switch', hours: 12 }),
+  entry(8, { status: 'playing', rating: 9, platform: 'PC', hours: 210 }),
+  entry(3, { status: 'backlog' }),
+  entry(11, { status: 'playing', rating: 8, platform: 'Android', hours: 9 }),
+  entry(4, { status: 'dropped', rating: 5, platform: 'PC', hours: 14 }),
+  entry(10, { status: 'on_hold', platform: 'PC', hours: 22 }),
 ];
 
 /** Who plays what, for "Friends who play this". */
@@ -106,3 +144,29 @@ export const listsByGame: Record<number, GameList[]> = {
 };
 
 export const similarByGame: Record<number, number[]> = { 1: [4, 5, 3], 2: [3, 7, 1], 3: [7, 2, 1] };
+
+const cover = (n: number) => Array.from({ length: 4 }, (_, i) => ({ id: ((n + i) % 12) + 1, coverUrl: null }));
+const lst = (id: string, owner: GameList['owner'], title: string, description: string, itemCount: number, likeCount: number, daysAgo: number, isRanked = false): GameList => ({
+  id, owner, title, description, visibility: 'public', isRanked, itemCount, likeCount, commentCount: 0, likedByMe: false, coverGames: cover(itemCount),
+  updatedAt: new Date(Date.UTC(2026, 11, 31 - daysAgo)).toISOString(),
+});
+export const listsByUser: Record<string, GameList[]> = {
+  mira_plays: [
+    lst('m1', users[6], 'Games that ate my winter', 'Long, cozy and a little too good. Started in November, still not done.', 24, 1200, 3),
+    lst('m2', users[6], 'Best co-op games', 'Ranked. Games that are better with a friend on the couch or on a call.', 40, 864, 7, true),
+    lst('m3', users[6], 'Open worlds worth the time', 'Only the ones where wandering is the point.', 18, 402, 14),
+    lst('m4', users[6], 'Short games, big feelings', 'Finished in a weekend or less. Every one stayed with me.', 15, 377, 30),
+    lst('m5', users[6], 'Hard games I finished', 'Proof I can do it. Mostly.', 12, 215, 60),
+    lst('m6', users[6], 'Playing on my phone', 'Android games that respect your time.', 10, 98, 90),
+  ],
+  yazan: [
+    lst('y1', demoUser, 'Roguelikes I keep coming back to', 'One more run.', 14, 88, 5),
+    lst('y2', demoUser, 'Co-op night', 'Games for the weekly call.', 9, 41, 20),
+    lst('y3', demoUser, 'Backlog 2027', 'Maybe this year.', 22, 12, 40),
+  ],
+};
+/** Which list and games each person pins on their profile (game ids). */
+export const pinsByUser: Record<string, { games: number[]; list: string | null }> = {
+  mira_plays: { games: [1, 2, 7, 8], list: 'm1' },
+  yazan: { games: [2, 7, 10], list: 'y1' },
+};

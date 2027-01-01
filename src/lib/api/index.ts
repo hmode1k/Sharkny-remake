@@ -70,6 +70,7 @@ export interface SharknyApi {
   // ---- feed
   getFeed(tab: 'following' | 'trending', opts: { filter?: 'all' | 'library' | 'reviews' | 'lists'; cursor?: string }): Promise<T.Page<T.Activity>>;
   getUserActivity(username: string, opts: { filter?: string; cursor?: string }): Promise<T.Page<T.Activity>>;
+  getUserYearStats(username: string): Promise<{ year: number; gamesFinished: number; hoursPlayed: number; reviewsWritten: number; listsMade: number }>;
   getContinuePlaying(): Promise<T.LibraryEntry[]>;
   getTrendingGames(): Promise<T.Game[]>;
 
