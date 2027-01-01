@@ -22,7 +22,7 @@ const find = (username: string): Profile | null =>
 const idx = (p: Profile) => Math.max(0, people.findIndex((x) => x.id === p.id));
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
 
-function withViewer(p: Profile): Profile {
+export function withViewer(p: Profile): Profile {
   if (p.id === demoProfile.id) return p;
   const mutual = people.filter((x) => x.id !== p.id && myFollows.has(x.id) && followsMe.has(x.id)).slice(0, 3).map((x) => x.username);
   return { ...p, viewer: { follows: myFollows.has(p.id), followedBy: followsMe.has(p.id), blocked: blocked.has(p.id), mutualFollowers: mutual, gamesInCommon: 2 + (hash(p.username) % 14) } };

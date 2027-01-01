@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Bell, Search } from 'lucide-react';
+import { SearchBox } from '@/features/search/SearchBox';
 import { Logo } from './Logo';
 import { Avatar } from '@/components/ui/Avatar';
 import { useSession, useUnreadCount } from '@/features/auth/hooks';
@@ -32,11 +33,7 @@ export function TopNav() {
           ))}
         </nav>
 
-        {/* Desktop search box: opens the global search (dropdown comes in the search step). */}
-        <Link href="/search" aria-label="Search games, people and lists"
-          className="ml-auto hidden h-11 w-full max-w-md items-center gap-2 rounded-btn border border-line-strong bg-surface-1 px-3.5 text-[#71717a] md:ml-0 md:flex md:flex-1">
-          <Search size={18} aria-hidden /> Search games, people, lists
-        </Link>
+        <SearchBox />
 
         <div className="ml-auto flex items-center gap-1 md:ml-0">
           <Link href="/search" aria-label="Search" className="inline-flex size-11 items-center justify-center rounded-btn text-text hover:bg-surface-2 md:hidden">
