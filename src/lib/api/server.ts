@@ -19,3 +19,11 @@ export async function getProfileCached(username: string) {
   const p = await getApi().getProfile(username);
   return p ? { username: p.username, displayName: p.displayName, bio: p.bio } : null;
 }
+
+/** Server-side list lookup for metadata, cached. Unknown ids (for example lists made in this session) give null. */
+export async function getListCached(id: string) {
+  'use cache';
+  cacheLife('minutes');
+  const r = await getApi().getList(id);
+  return r ? { title: r.list.title, description: r.list.description, owner: r.list.owner.username } : null;
+}

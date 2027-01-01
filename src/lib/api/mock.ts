@@ -6,7 +6,7 @@ import type { Comment, Game, GameList, LibraryEntry, Review } from '../types';
 import { delay, demoProfile, library, likes, byId } from './mock-state';
 import { profileApi } from './mock-profiles';
 import { comments, me, ownerOf, store } from './mock-lists';
-import { defaultDistribution, friendsByGame, games, listsByGame, ratingDistribution, reviews, similarByGame, users } from './mock-data';
+import { defaultDistribution, friendsByGame, games, ratingDistribution, reviews, similarByGame, users } from './mock-data';
 
 function createMockApi(impl: Partial<SharknyApi>): SharknyApi {
   return new Proxy(impl as SharknyApi, {
@@ -47,7 +47,7 @@ export const mockApi = createMockApi({
   },
   async getListsWithGame(gameId) {
     await delay();
-    return listsByGame[gameId] ?? [];
+    return [...store.values()].filter((x) => x.items.some((i) => i.gameId === gameId) && x.list.visibility === 'public').map((x) => x.list).sort((a, b) => b.likeCount - a.likeCount).slice(0, 5);
   },
   async getRatingDistribution(gameId) {
     await delay(150);
