@@ -2,9 +2,10 @@
 // Any method not implemented yet throws a clear error so missing work is obvious.
 // Build 2 in AGENTS.md ("Mock data and API") fills this in.
 import type { SharknyApi } from './index';
-import type { Game, LibraryEntry, Review } from '../types';
+import type { Comment, Game, GameList, LibraryEntry, Review } from '../types';
 import { delay, demoProfile, library, likes, byId } from './mock-state';
 import { profileApi } from './mock-profiles';
+import { comments, me, ownerOf, store } from './mock-lists';
 import { defaultDistribution, friendsByGame, games, listsByGame, ratingDistribution, reviews, similarByGame, users } from './mock-data';
 
 function createMockApi(impl: Partial<SharknyApi>): SharknyApi {
@@ -128,4 +129,70 @@ export const mockApi = createMockApi({
     await delay(100);
     return reviews.find((r) => r.game.id === gameId && r.user.id === demoProfile.id) ?? null;
   },
+  async getList(id) {
+    await delay();
+    const s = store.get(id);
+    if (!s) return null;
+    if (s.list.visibility === 'private' && s.list.owner.id !== demoProfile.id) return null;
+    const items = s.items.flatMap((it, i) => {
+      const game = byId(it.gameId);
+      return game ? [{ game, position: i + 1, note: it.note, inMyLibrary: library.has(game.id) }] : [];
+    });
+    return { list: withLike(s.list), items };
+  },
+  async getSimilarLists(listId) {
+    await delay();
+    return [...store.values()].map((s) => s.list).filter((l) => l.id !== listId && l.visibility === 'public').sort((a, b) => b.likeCount - a.likeCount).slice(0, 2);
+  },
+  async saveList(input) {
+    await delay(300);
+    const existing = input.id ? store.get(input.id) : undefined;
+    const id = input.id ?? `l-${Date.now()}`;
+    const items = input.items.filter((x) => byId(x.gameId));
+    const list: GameList = {
+      ...(existing?.list ?? { owner: ownerOf(me), likeCount: 0, commentCount: 0, likedByMe: false }),
+      id, title: input.title, description: input.description, visibility: input.visibility, isRanked: input.isRanked,
+      itemCount: items.length, coverGames: items.slice(0, 4).map((x) => ({ id: x.gameId, coverUrl: null })), updatedAt: new Date().toISOString(),
+    };
+    store.set(id, { list, items });
+    if (!existing) demoProfile.listsCount += 1;
+    return list;
+  },
+  async deleteList(id) {
+    await delay(200);
+    if (store.delete(id)) demoProfile.listsCount -= 1;
+  },
+  async addGameToList(listId, gameId) {
+    await delay(150);
+    const s = store.get(listId);
+    if (!s || s.items.some((x) => x.gameId === gameId)) return;
+    s.items.push({ gameId, note: '' });
+    s.list = { ...s.list, itemCount: s.items.length, coverGames: s.items.slice(0, 4).map((x) => ({ id: x.gameId, coverUrl: null })), updatedAt: new Date().toISOString() };
+  },
+  async searchLists(q, cursor) {
+    await delay();
+    const term = q.trim().toLowerCase();
+    const all = [...store.values()].map((s) => s.list).filter((l) => l.visibility === 'public' && (!term || l.title.toLowerCase().includes(term))).sort((a, b) => b.likeCount - a.likeCount);
+    const start = Number(cursor ?? 0);
+    return { items: all.slice(start, start + 9), nextCursor: start + 9 < all.length ? String(start + 9) : null };
+  },
+  async getComments(target) {
+    await delay(150);
+    return { items: [...(comments.get(target.id) ?? [])], nextCursor: null };
+  },
+  async addComment(target, body, parentId) {
+    await delay(150);
+    const c: Comment = { id: `c-${Date.now()}`, user: ownerOf(me), targetType: target.type, targetId: target.id, parentId: parentId ?? null, body, createdAt: new Date().toISOString() };
+    comments.set(target.id, [...(comments.get(target.id) ?? []), c]);
+    return c;
+  },
+  async deleteComment(id) {
+    await delay(100);
+    comments.forEach((v, k) => comments.set(k, v.filter((c) => c.id !== id)));
+  },
 });
+
+function withLike(l: GameList): GameList {
+  const liked = likes.has(l.id);
+  return { ...l, likedByMe: liked, likeCount: l.likeCount + (liked ? 1 : 0), commentCount: comments.get(l.id)?.length ?? 0 };
+}

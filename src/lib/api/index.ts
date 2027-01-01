@@ -66,6 +66,7 @@ export interface SharknyApi {
   getSimilarLists(listId: string): Promise<T.GameList[]>;
   saveList(input: { id?: string; title: string; description: string; visibility: T.ListVisibility; isRanked: boolean; items: { gameId: number; note: string }[] }): Promise<T.GameList>; // items in order
   deleteList(id: string): Promise<void>;
+  addGameToList(listId: string, gameId: number): Promise<void>;
 
   // ---- feed
   getFeed(tab: 'following' | 'trending', opts: { filter?: 'all' | 'library' | 'reviews' | 'lists'; cursor?: string }): Promise<T.Page<T.Activity>>;
