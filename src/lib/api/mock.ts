@@ -2,10 +2,10 @@
 // Any method not implemented yet throws a clear error so missing work is obvious.
 // Build 2 in AGENTS.md ("Mock data and API") fills this in.
 import type { SharknyApi } from './index';
-import type { Game, LibraryEntry, Profile, Review } from '../types';
+import type { Game, LibraryEntry, Review } from '../types';
 import { delay, demoProfile, library, likes, byId } from './mock-state';
 import { profileApi } from './mock-profiles';
-import { defaultDistribution, friendsByGame, games, initialLibrary, listsByGame, ratingDistribution, reviews, similarByGame, users } from './mock-data';
+import { defaultDistribution, friendsByGame, games, listsByGame, ratingDistribution, reviews, similarByGame, users } from './mock-data';
 
 function createMockApi(impl: Partial<SharknyApi>): SharknyApi {
   return new Proxy(impl as SharknyApi, {

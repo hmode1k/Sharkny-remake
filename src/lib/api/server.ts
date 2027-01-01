@@ -11,3 +11,11 @@ export async function getGameCached(slug: string) {
   void _ignored;
   return publicGame;
 }
+
+/** Server-side profile lookup, cached (public fields only). */
+export async function getProfileCached(username: string) {
+  'use cache';
+  cacheLife('minutes');
+  const p = await getApi().getProfile(username);
+  return p ? { username: p.username, displayName: p.displayName, bio: p.bio } : null;
+}
