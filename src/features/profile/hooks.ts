@@ -63,6 +63,8 @@ export function useFollow() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['profile'] });
       qc.invalidateQueries({ queryKey: ['people'] });
+      qc.invalidateQueries({ queryKey: ['search-people'] });
+      qc.invalidateQueries({ queryKey: ['search-top'] });
       qc.invalidateQueries({ queryKey: ['session'] });
     },
   });

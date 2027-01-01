@@ -43,10 +43,12 @@ export interface SharknyApi {
   getRatingDistribution(gameId: number): Promise<Record<1 | 2 | 3 | 4 | 5, number>>; // percentages
   requestGame(input: { name: string; link?: string }): Promise<void>;
   search(q: string): Promise<T.SearchResults>;                                   // top 3 / 2 / 1 for the dropdown
-  searchPeople(q: string, cursor?: string): Promise<T.Page<T.Profile>>;
-  searchLists(q: string, cursor?: string): Promise<T.Page<T.GameList>>;
+  searchPeople(q: string, cursor?: string): Promise<T.Page<T.Profile> & { total: number }>;
+  searchLists(q: string, cursor?: string): Promise<T.Page<T.GameList> & { total: number }>;
   getRecentSearches(): Promise<string[]>;
   getTrendingSearches(): Promise<string[]>;
+  addRecentSearch(q: string): Promise<void>;
+  removeRecentSearch(q: string): Promise<void>;
 
   // ---- library
   getLibrary(username: string, opts: { status?: T.LibraryStatus; platform?: string; q?: string; sort?: 'updated' | 'rating' | 'name' | 'hours'; cursor?: string }): Promise<T.Page<T.LibraryEntry> & { counts: Record<T.LibraryStatus, number> }>;

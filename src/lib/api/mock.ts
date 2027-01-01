@@ -5,6 +5,7 @@ import type { SharknyApi } from './index';
 import type { Comment, Game, GameList, LibraryEntry, Review } from '../types';
 import { delay, demoProfile, library, likes, byId } from './mock-state';
 import { profileApi } from './mock-profiles';
+import { searchApi } from './mock-search';
 import { comments, me, ownerOf, store } from './mock-lists';
 import { defaultDistribution, friendsByGame, games, ratingDistribution, reviews, similarByGame, users } from './mock-data';
 
@@ -24,6 +25,7 @@ export { demoProfile };
 
 export const mockApi = createMockApi({
   ...profileApi,
+  ...searchApi,
   async getSession() {
     await delay();
     return { userId: demoProfile.id, profile: demoProfile };
@@ -101,7 +103,7 @@ export const mockApi = createMockApi({
       : sort === 'name' ? a.name.localeCompare(b.name)
       : b.ratingCount - a.ratingCount);
     const size = 8, start = Number(cursor ?? 0);
-    return { items: list.slice(start, start + size), nextCursor: start + size < list.length ? String(start + size) : null, total: list.length };
+    return { items: list.slice(start, start + size).map((x) => ({ ...x, myEntry: library.get(x.id) ?? null })), nextCursor: start + size < list.length ? String(start + size) : null, total: list.length };
   },
   async getTrendingGames() {
     await delay();
@@ -168,13 +170,6 @@ export const mockApi = createMockApi({
     if (!s || s.items.some((x) => x.gameId === gameId)) return;
     s.items.push({ gameId, note: '' });
     s.list = { ...s.list, itemCount: s.items.length, coverGames: s.items.slice(0, 4).map((x) => ({ id: x.gameId, coverUrl: null })), updatedAt: new Date().toISOString() };
-  },
-  async searchLists(q, cursor) {
-    await delay();
-    const term = q.trim().toLowerCase();
-    const all = [...store.values()].map((s) => s.list).filter((l) => l.visibility === 'public' && (!term || l.title.toLowerCase().includes(term))).sort((a, b) => b.likeCount - a.likeCount);
-    const start = Number(cursor ?? 0);
-    return { items: all.slice(start, start + 9), nextCursor: start + 9 < all.length ? String(start + 9) : null };
   },
   async getComments(target) {
     await delay(150);
