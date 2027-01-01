@@ -7,6 +7,7 @@ import { delay, demoProfile, library, likes, byId } from './mock-state';
 import { profileApi } from './mock-profiles';
 import { searchApi } from './mock-search';
 import { feedApi } from './mock-feed';
+import { settingsApi } from './mock-settings';
 import { comments, me, ownerOf, store } from './mock-lists';
 import { defaultDistribution, friendsByGame, games, ratingDistribution, reviews, similarByGame, users } from './mock-data';
 
@@ -28,6 +29,7 @@ export const mockApi = createMockApi({
   ...profileApi,
   ...searchApi,
   ...feedApi,
+  ...settingsApi,
   async getSession() {
     await delay();
     return { userId: demoProfile.id, profile: demoProfile };
