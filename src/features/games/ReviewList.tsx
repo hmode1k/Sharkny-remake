@@ -1,6 +1,8 @@
 'use client';
 import { Fragment, useState } from 'react';
 import { Heart, MessageCircle, Star } from 'lucide-react';
+import { ActionMenu } from '@/components/ui/ActionMenu';
+import { ReportDialog } from '@/features/safety/ReportDialog';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -28,6 +30,7 @@ export function LikeButton({ review }: { review: Review }) {
 }
 
 function ReviewCard({ review }: { review: Review }) {
+  const [reporting, setReporting] = useState(false);
   return (
     <article className="rounded-card border border-line bg-surface-1 p-4 md:p-5">
       <header className="flex items-center gap-3">
@@ -42,7 +45,9 @@ function ReviewCard({ review }: { review: Review }) {
         {review.rating != null && (
           <span className="flex items-center gap-1 font-display font-bold"><Star size={16} className="fill-accent text-accent" aria-hidden />{review.rating / 2}</span>
         )}
+        <ActionMenu label={`More actions for the review by @${review.user.username}`} items={[{ label: 'Report review', onSelect: () => setReporting(true) }]} />
       </header>
+      <ReportDialog open={reporting} onClose={() => setReporting(false)} target={{ type: 'review', id: review.id }} title="Report review" />
       <p className="mt-3 text-[15px] leading-relaxed text-[#d4d4d8]">{review.body}</p>
       <footer className="mt-2 flex items-center gap-4">
         <LikeButton review={review} />

@@ -1,6 +1,9 @@
 'use client';
 import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { getApi } from '@/lib/api/client';
 import { CoverImage } from '@/components/ui/CoverImage';
 import { Modal } from '@/components/ui/Modal';
 import { StarRating } from '@/components/ui/StarRating';
@@ -22,6 +25,12 @@ function Form({ game, entry, onClose }: { game: G; entry: LibraryEntry; onClose:
   const [platform, setPlatform] = useState(mine.data?.platform ?? entry.platform ?? '');
   const [share, setShare] = useState(true);
   const [error, setError] = useState('');
+  const [confirm, setConfirm] = useState(false);
+  const qc = useQueryClient();
+  const del = useMutation({
+    mutationFn: () => getApi().deleteReview(mine.data!.id),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['game-reviews', game.id] }); qc.invalidateQueries({ queryKey: ['my-review', game.id] }); onClose(); },
+  });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,10 +80,15 @@ function Form({ game, entry, onClose }: { game: G; entry: LibraryEntry; onClose:
         <input type="checkbox" className="size-[18px] accent-[#ff6b2c]" checked={share} onChange={(e) => setShare(e.target.checked)} />
         Share to my activity feed
       </label>
-      <div className="flex justify-end gap-3 border-t border-line pt-5">
+      <div className="flex items-center gap-3 border-t border-line pt-5">
+        {mine.data && <button type="button" onClick={() => setConfirm(true)} className="font-semibold text-danger">Delete review</button>}
+        <div className="ml-auto flex gap-3">
         <Button type="button" onClick={onClose}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={post.isPending}>{post.isPending ? 'Posting…' : mine.data ? 'Update review' : 'Post review'}</Button>
+        </div>
       </div>
+      <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} title="Delete this review?" confirmLabel="Delete review" pending={del.isPending}
+        body="This removes your review and its likes and comments. This cannot be undone." onConfirm={() => del.mutate()} />
     </form>
   );
 }

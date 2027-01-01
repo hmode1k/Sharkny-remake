@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { StarRating } from '@/components/ui/StarRating';
 import { StatusDot, statusMeta } from '@/components/ui/Pill';
 import { cn } from '@/lib/utils';
@@ -21,7 +22,7 @@ export function LibraryCard({ game }: { game: Pick<Game, 'id' | 'slug' | 'name' 
   const { save, remove } = useLibraryMutations(game.slug, game.id);
   const entry = data?.myEntry ?? null;
   const [hours, setHours] = useState<string | null>(null);
-  const [modal, setModal] = useState<'review' | 'library' | 'list' | null>(null);
+  const [modal, setModal] = useState<'review' | 'library' | 'list' | 'remove' | null>(null);
 
   if (session.isLoading || !data) return <div className="min-h-[360px] animate-pulse rounded-card border border-line bg-surface-1" aria-busy />;
   if (!session.data) {
@@ -91,9 +92,12 @@ export function LibraryCard({ game }: { game: Pick<Game, 'id' | 'slug' | 'name' 
       {entry && (
         <div className="mt-4 flex gap-5 text-sm">
           <button type="button" onClick={() => setModal('library')} className="text-muted underline hover:text-text">Edit details</button>
-          <button type="button" onClick={() => remove.mutate()} className="text-muted underline hover:text-danger">Remove from library</button>
+          <button type="button" onClick={() => setModal('remove')} className="text-muted underline hover:text-danger">Remove from library</button>
         </div>
       )}
+      <ConfirmDialog open={modal === 'remove'} onClose={() => setModal(null)} title="Remove from library?" confirmLabel="Remove game" pending={remove.isPending}
+        body={`${game.name} will be removed from your library. Your rating and play time for it will be lost.`}
+        onConfirm={() => remove.mutate(undefined, { onSuccess: () => setModal(null) })} />
       <AddToListModal open={modal === 'list'} onClose={() => setModal(null)} game={game} />
       <ReviewModal open={modal === 'review'} onClose={() => setModal(null)} game={game} entry={entry} />
       <LibraryModal open={modal === 'library'} onClose={() => setModal(null)} game={game} entry={entry} />

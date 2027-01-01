@@ -4,6 +4,7 @@ import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
+import { RequestGameDialog } from '@/features/safety/RequestGameDialog';
 import { Modal } from '@/components/ui/Modal';
 import type { GameFilters } from '@/lib/types';
 import { GameCard } from './GameCard';
@@ -50,6 +51,7 @@ function Filters({ f, toggle, setMin, clear }: { f: GameFilters; toggle: (k: Key
 export function BrowseView() {
   const [f, setF] = useState<GameFilters>({ sort: 'popular' });
   const [sheet, setSheet] = useState(false);
+  const [request, setRequest] = useState(false);
   const q = useBrowseGames(f);
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
   const total = q.data?.pages[0]?.total;
@@ -106,7 +108,7 @@ export function BrowseView() {
           <div className="mt-6 rounded-card border border-line bg-surface-1 p-10 text-center">
             <p className="font-semibold">No games match</p>
             <p className="mt-1 text-muted">Try removing a filter or searching for something else.</p>
-            <Button className="mt-4" onClick={clear}>Clear filters</Button>
+            <div className="mt-4 flex flex-wrap justify-center gap-3"><Button onClick={clear}>Clear filters</Button><Button variant="primary" onClick={() => setRequest(true)}>Request a game</Button></div>
           </div>
         )}
         {q.hasNextPage && (
@@ -115,6 +117,7 @@ export function BrowseView() {
           </div>
         )}
       </div>
+      <RequestGameDialog open={request} onClose={() => setRequest(false)} initialName={f.q ?? ''} />
       <Modal open={sheet} onClose={() => setSheet(false)} title="Filters">
         {filters}
         <Button variant="primary" className="mt-4 w-full" onClick={() => setSheet(false)}>Show {total ?? ''} results</Button>
